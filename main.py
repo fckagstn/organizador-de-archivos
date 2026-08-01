@@ -95,4 +95,4 @@ def organizar_archivos(carpeta: Path, reglas: dict, modo_simulacion: bool) -> No
         mover_archivo(archivo, carpeta_destino)
 
 if __name__ == "__main__":
-    organizar_archivos(carpeta_a_organizar, reglas, False)
+    organizar_archivos(carpeta_a_organizar, reglas, modo_simulacion=False)
