@@ -1,74 +1,92 @@
 # Organizador Automático de Archivos
 
-Aplicación de consola desarrollada en Python que organiza archivos automáticamente según su extensión, moviéndolos a carpetas específicas y registrando cada operación realizada en una bitácora.
+Script de automatización desarrollado en Python que organiza archivos según su extensión, moviéndolos automáticamente a carpetas específicas y registrando cada operación realizada en una bitácora.
 
 ## ¿Qué hace este proyecto?
 
-Cuando una carpeta comienza a llenarse de documentos, imágenes y otros archivos, encontrar un archivo específico se vuelve más complicado. Este proyecto automatiza esa tarea clasificando los archivos en carpetas según su tipo, evitando tener que moverlos manualmente uno por uno.
+Con el tiempo es común que una carpeta de descargas o de trabajo termine mezclando documentos, imágenes y otros tipos de archivos. Organizar todo manualmente es una tarea repetitiva y propensa a errores.
 
-Actualmente organiza los archivos en las categorías **Documentos**, **Imágenes** y **Otros**, aunque las reglas de clasificación pueden ampliarse fácilmente para soportar nuevos tipos de archivos.
+Este proyecto automatiza ese proceso clasificando los archivos según su extensión y moviéndolos a carpetas específicas. Además, registra cada operación realizada para que el usuario pueda conocer exactamente qué cambios hizo el programa.
 
-Además de mover archivos, el programa registra todas las operaciones realizadas, permitiendo conocer exactamente qué ocurrió durante la ejecución.
+Actualmente clasifica los archivos en tres categorías:
+
+- **Documentos**
+- **Imágenes**
+- **Otros**
+
+Las reglas de clasificación están separadas de la lógica principal, por lo que pueden ampliarse fácilmente para soportar nuevas categorías y extensiones.
+
+---
 
 ## ¿Cómo usarlo?
 
-1. Clona este repositorio.
+Actualmente el proyecto funciona como un **script configurable**.
 
-2. Modifica la variable `zona_pruebas` para que apunte a la carpeta que deseas organizar.
-
-```python
-zona_pruebas = Path("C:/ruta/de/tu/carpeta")
-```
-
-3. Antes de realizar cambios reales, ejecuta el programa en **modo simulación**.
+Antes de ejecutarlo, modifica la variable `carpeta_a_organizar` para indicar la carpeta que deseas organizar.
 
 ```python
-organizar_archivos(zona_pruebas, reglas, True)
+carpeta_a_organizar = Path("C:/ruta/de/tu/carpeta")
 ```
 
-En este modo el programa únicamente muestra el plan de movimientos sin modificar ningún archivo.
+El programa también recibe un parámetro llamado `modo_simulacion`.
 
-**Se recomienda probar primero con una carpeta desechable o de pruebas**, especialmente si es la primera vez que ejecutas la aplicación. Esto permite verificar que la clasificación sea la esperada antes de mover archivos importantes.
-
-4. Cuando estés conforme con el resultado, ejecuta la organización real.
+Para ejecutar únicamente una simulación:
 
 ```python
-organizar_archivos(zona_pruebas, reglas, False)
+organizar_archivos(carpeta_a_organizar, reglas, True)
 ```
 
-Los archivos serán movidos automáticamente a sus carpetas correspondientes y todas las acciones quedarán registradas en `registro.txt`.
+En este modo el programa muestra el plan de movimientos, pero **no modifica ningún archivo**.
+
+Cuando hayas comprobado que los movimientos son correctos, puedes ejecutar la organización real:
+
+```python
+organizar_archivos(carpeta_a_organizar, reglas, False)
+```
+
+### Recomendación
+
+Antes de utilizar el programa sobre archivos importantes, pruébalo primero con una **carpeta desechable o de pruebas**.
+
+Aunque el programa evita sobrescribir archivos existentes, siempre es una buena práctica validar el comportamiento mediante el modo simulación antes de realizar cambios reales.
+
+---
 
 ## Decisiones de ingeniería
 
-Este proyecto incorpora varias decisiones de diseño pensadas para hacer la herramienta más segura y mantenible que un organizador básico.
+Este proyecto busca priorizar la seguridad y la mantenibilidad sobre la simplicidad del algoritmo.
 
 ### Modo simulación (Dry Run)
 
-Antes de modificar el sistema de archivos, el programa puede ejecutarse en un modo que únicamente muestra el plan de movimientos.
+Antes de mover archivos, el programa puede ejecutarse en un modo de simulación que únicamente muestra qué movimientos realizaría.
 
-Esto permite validar el comportamiento de la aplicación sin riesgo de mover archivos accidentalmente, una práctica común en herramientas que realizan operaciones potencialmente destructivas.
+Esta característica permite verificar el resultado esperado sin modificar el sistema de archivos, reduciendo el riesgo de mover archivos por error.
 
-### Detección de colisiones
+### Manejo de colisiones
 
-Si el archivo ya existe en la carpeta de destino, el programa **no sobrescribe el archivo existente**.
+Si ya existe un archivo con el mismo nombre en la carpeta de destino, el programa **no lo sobrescribe**.
 
-En su lugar informa la colisión al usuario y registra el evento en la bitácora. De esta forma se evita la pérdida accidental de información.
+En su lugar informa la situación al usuario, deja el archivo donde estaba y registra el evento en la bitácora.
+
+Esto evita la pérdida accidental de información.
 
 ### Bitácora de eventos
 
-Cada acción importante queda registrada en `registro.txt`, incluyendo:
+Cada ejecución registra las acciones importantes en `registro.txt`.
+
+Actualmente se registran eventos como:
 
 - Creación de carpetas.
 - Movimiento de archivos.
 - Colisiones entre archivos.
 
-Cada registro incluye fecha y hora, facilitando la auditoría de lo ocurrido durante una ejecución.
+Cada entrada incluye fecha y hora para facilitar el seguimiento de las operaciones realizadas.
 
-### Reglas de clasificación configurables
+### Reglas configurables
 
-Las categorías no están codificadas directamente en la lógica del programa.
+Las categorías no forman parte del algoritmo principal.
 
-La clasificación se basa en un diccionario de reglas:
+El programa utiliza un diccionario de reglas como este:
 
 ```python
 reglas = {
@@ -77,21 +95,31 @@ reglas = {
 }
 ```
 
-Esto permite agregar nuevas categorías o extensiones modificando únicamente la configuración, sin necesidad de cambiar el algoritmo principal.
+Esto permite agregar nuevas categorías modificando únicamente la configuración, sin necesidad de cambiar la lógica que organiza los archivos.
+
+---
 
 ## Tecnologías utilizadas
 
 - **Python**
-- **pathlib** para el manejo moderno de rutas y archivos.
-- **shutil** para mover archivos entre directorios.
-- **datetime** para registrar los eventos con fecha y hora.
+- **pathlib** para el manejo de rutas.
+- **shutil** para mover archivos.
+- **datetime** para registrar los eventos en la bitácora.
+
+---
 
 ## Mejoras futuras
 
-Aunque el proyecto ya automatiza la organización de archivos de forma segura, existen mejoras que aumentarían su utilidad:
+Este proyecto aún puede evolucionar en varias direcciones:
 
-- Implementar una función de **deshacer (Undo)** utilizando la información almacenada en la bitácora para restaurar los archivos a su ubicación original.
-- Organizar archivos de manera **recursiva**, procesando también las subcarpetas.
-- Permitir cargar las reglas de clasificación desde un archivo de configuración (`JSON` o `YAML`).
+- Implementar una función de **Undo** que reconstruya el estado original utilizando la información almacenada en la bitácora.
+- Organizar archivos de forma **recursiva**, incluyendo subcarpetas.
+- Incorporar una verdadera **interfaz de línea de comandos (CLI)** mediante `argparse`, permitiendo ejecutar el programa de esta forma:
+
+```bash
+python main.py "C:/Downloads" --simulacion
+```
+
+- Permitir cargar las reglas de clasificación desde un archivo JSON o YAML.
 - Resolver automáticamente colisiones renombrando archivos cuando sea necesario.
-- Incorporar una interfaz gráfica para facilitar su uso por usuarios no técnicos.
+- Agregar una interfaz gráfica para usuarios no técnicos.

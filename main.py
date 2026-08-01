@@ -3,7 +3,7 @@ import shutil
 from datetime import datetime
 
 # Guardamos la ruta que queremos ordenar en una variable
-zona_pruebas = Path("C:/faseDosPython/organizador/zona_pruebas")
+carpeta_a_organizar = Path("C:/faseDosPython/organizador/zona_pruebas")
 
 # El log vive junto al script, NO dentro de la carpeta que se organiza.
 # Path(__file__).resolve().parent es estable sin importar desde qué directorio
@@ -94,4 +94,5 @@ def organizar_archivos(carpeta: Path, reglas: dict, modo_simulacion: bool) -> No
         carpeta_destino = carpeta / destino
         mover_archivo(archivo, carpeta_destino)
 
-organizar_archivos(zona_pruebas, reglas, False)
+if __name__ == "__main__":
+    organizar_archivos(carpeta_a_organizar, reglas, False)
